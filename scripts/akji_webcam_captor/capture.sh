@@ -1,15 +1,166 @@
 #!/usr/bin/env bash
+#
+# akji_webcam_captor - captures a single image from MJPEG stream
+# This script accesses a webcam via basic auth, downloads a portion of the MJPEG stream,
+# and extracts a valid JPEG frame.
+#
+# Supported modes:
+# - Single capture: Run without parameters.
+# - Time-lapse: Run with -tl <seconds> or --timeLapse <seconds>.
+
 set -euo pipefail
 
-# Configuration
+# --- CONFIGURATION ---
 MJPEG_URL="http://01089001.pfw.ji.cz:16170/channel2"
 USER="akji"
 PASS="akji"
 TIMEOUT=5
-INTERVAL=15
+# Seconds to capture MJPEG data to ensure we have at least one complete frame
+CAPTURE_WINDOW=2
+DEFAULT_INTERVAL=15
 
-# Argument parsing
+# --- DIRECTORY SETUP ---
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+CAPTURES_DIR="$SCRIPT_DIR/captures"
+# Using PID-unique name for the temp buffer to prevent conflicts
+TMP_MJPEG="$CAPTURES_DIR/stream_capture_$$.mjpg"
+
+# --- CLEANUP ON EXIT ---
+cleanup() {
+    rm -f "$TMP_MJPEG"
+}
+trap cleanup EXIT
+
+# --- HELP MESSAGE ---
+show_help() {
+    cat <<EOF
+Usage: $0 [OPTIONS]
+
+KISS MJPEG webcam capture script. Extracts one still JPEG frame from a stream.
+
+Options:
+  -tl, --timeLapse <N>   Run in loop, capturing every N seconds.
+  -h, --help             Show this help message.
+
+If no options are provided, the script captures a single image and exits.
+EOF
+}
+
+# --- LOGGING HELPERS ---
+log() {
+    echo "$(date '+%Y-%m-%d %H:%M:%S') - $*"
+}
+
+log_err() {
+    echo "$(date '+%Y-%m-%d %H:%M:%S') - ERROR: $*" >&2
+}
+
+# --- IMAGE CAPTURE FUNCTIONS ---
+
+# Downloads a few seconds of MJPEG stream
+# Returns 0 if we got data (even if curl timed out as expected)
+download_stream() {
+    # Using --http0.9 because this camera provides minimal headers.
+    # --max-time ensures we don't hang if the camera stops responding.
+    # curl will return error code 28 on timeout, so we check if file exists and has size.
+    LC_ALL=C curl --http0.9 -fsSL \
+        --connect-timeout "$TIMEOUT" \
+        --max-time "$CAPTURE_WINDOW" \
+        -u "$USER:$PASS" \
+        "$MJPEG_URL" \
+        -o "$TMP_MJPEG" 2>/dev/null || [[ -s "$TMP_MJPEG" ]]
+}
+
+# Extracts a valid JPEG frame from MJPEG data
+# Returns 0 if saved successfully, 1 otherwise
+extract_jpeg() {
+    local source_mjpg="$1"
+    local output_jpg="$2"
+    
+    # MJPEG contains JPEGs concatenated. They start with FF D8 FF and end with FF D9.
+    # We use LC_ALL=C for byte-accurate offsets in binary data.
+    local sois eois
+    sois=$(LC_ALL=C grep -a -b -o $'\xff\xd8\xff' "$source_mjpg" | cut -d: -f1) || true
+    eois=$(LC_ALL=C grep -a -b -o $'\xff\xd9' "$source_mjpg" | cut -d: -f1) || true
+    
+    if [[ -z "$sois" ]] || [[ -z "$eois" ]]; then
+        return 1
+    fi
+    
+    # Try the 'middle' frame strategy: frames in the middle are less likely to be 
+    # truncated by the network/buffer window.
+    local num_sois
+    num_sois=$(echo "$sois" | grep -c . || echo 0)
+    
+    local -a target_indices
+    local mid=$((num_sois / 2))
+    [[ $mid -lt 1 ]] && mid=1
+    
+    # We try the middle one first, then the very first one as fallback
+    target_indices=("$mid" 1)
+    
+    for idx in "${target_indices[@]}"; do
+        local start
+        start=$(echo "$sois" | sed -n "${idx}p")
+        [[ -z "$start" ]] && continue
+        
+        # Find the first EOI that occurs after this SOI
+        local end=""
+        for eoi in $eois; do
+            if [[ "$eoi" -gt "$start" ]]; then
+                end="$eoi"
+                break
+            fi
+        done
+        
+        if [[ -n "$end" ]]; then
+            # EOI marker is 2 bytes (ff d9). Length is (end - start + 2).
+            local len=$((end - start + 2))
+            
+            # Extraction using dd
+            dd if="$source_mjpg" of="$output_jpg" bs=64K \
+               skip="$start" count="$len" \
+               iflag=skip_bytes,count_bytes \
+               status=none 2>/dev/null
+            
+            # Final validation: check if last 2 bytes are indeed ff d9
+            if [[ -s "$output_jpg" ]] && [[ "$(tail -c 2 "$output_jpg" | LC_ALL=C od -t x1 | head -n 1 | cut -d' ' -f2-)" =~ "ff d9" ]]; then
+                return 0
+            fi
+            # Cleanup bad file and try next index
+            rm -f "$output_jpg"
+        fi
+    done
+    
+    return 1
+}
+
+# Orchestrates one capture cycle
+perform_capture() {
+    local timestamp
+    timestamp=$(date +%Y-%m-%d_%H-%M-%S)
+    local output_file="$CAPTURES_DIR/webcam_${timestamp}.jpg"
+    
+    if ! download_stream; then
+        log_err "Failed to access MJPEG stream at $MJPEG_URL"
+        return 1
+    fi
+    
+    if extract_jpeg "$TMP_MJPEG" "$output_file"; then
+        log "Saved: $output_file"
+        rm -f "$TMP_MJPEG"
+        return 0
+    else
+        log_err "Could not extract a valid JPEG frame from stream."
+        rm -f "$TMP_MJPEG" "$output_file"
+        return 1
+    fi
+}
+
+# --- ARGUMENT PARSING ---
 LOOP_MODE=false
+INTERVAL="$DEFAULT_INTERVAL"
+
 while [[ $# -gt 0 ]]; do
     case "$1" in
         -tl|--timeLapse)
@@ -18,138 +169,64 @@ while [[ $# -gt 0 ]]; do
                 INTERVAL="$2"
                 shift 2
             else
-                echo "Error: $1 requires a numeric argument." >&2
+                log_err "$1 requires a numeric argument (seconds)."
                 exit 1
             fi
             ;;
+        -h|--help)
+            show_help
+            exit 0
+            ;;
         *)
-            # For backward compatibility, any other param enables loop with default interval
+            # Backward compatibility for old --loop style or unknown params
             LOOP_MODE=true
             shift
             ;;
     esac
 done
 
-if [[ "$LOOP_MODE" == true ]]; then
-    echo "Time-lapse mode enabled (Interval: ${INTERVAL}s). Press Ctrl+C to stop."
-fi
+# --- MAIN EXECUTION ---
+if [[ "${BASH_SOURCE[0]}" == "${0}" ]]; then
+    mkdir -p "$CAPTURES_DIR"
 
-# Directory setup
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-CAPTURES_DIR="$SCRIPT_DIR/captures"
-mkdir -p "$CAPTURES_DIR"
-
-capture_frame() {
-    # Timestamp for filename (Local time)
-    local TIMESTAMP=$(date +%Y-%m-%d_%H-%M-%S)
-    local OUTPUT_FILE="$CAPTURES_DIR/webcam_${TIMESTAMP}.jpg"
-    local TMP_MJPEG="$CAPTURES_DIR/stream.mjpg"
-
-    echo "Accessing MJPEG stream..." >&2
-    
-    # Capture a bit of the stream (at least several frames)
-    # Using --http0.9 because the server response headers are minimal
-    # Redirecting stderr to /dev/null to hide the expected timeout message
-    if LC_ALL=C curl --http0.9 -fsSL --connect-timeout "$TIMEOUT" --max-time 5 -u "$USER:$PASS" "$MJPEG_URL" -o "$TMP_MJPEG" 2>/dev/null || [[ -s "$TMP_MJPEG" ]]; then
-        # Extract a full JPEG frame from the MJPEG stream.
-        # Streams often start with a partial frame, and end with a truncated one.
-        # We find all SOIs (ff d8 ff) and pick a frame from the middle of the buffer.
+    if [[ "$LOOP_MODE" == false ]]; then
+        # SINGLE RUN
+        if perform_capture; then
+            log "Single capture successful."
+            exit 0
+        else
+            log_err "Single capture failed."
+            exit 1
+        fi
+    else
+        # TIME-LAPSE LOOP
+        log "Time-lapse enabled (Interval: ${INTERVAL}s). Press Ctrl+C to stop."
         
-        # Use LC_ALL=C for all binary grep operations to ensure byte-accurate offsets
-        local SOIS=$(LC_ALL=C grep -a -b -o $'\xff\xd8\xff' "$TMP_MJPEG" | cut -d: -f1)
-        local EOIS=$(LC_ALL=C grep -a -b -o $'\xff\xd9' "$TMP_MJPEG" | cut -d: -f1)
-        
-        local NUM_SOIS=$(echo "$SOIS" | grep -c . || echo 0)
-        
-        # Pick the middle frame if multiple exist, otherwise the first one.
-        # Middle frames are safest because they are less likely to be truncated by curl's --max-time.
-        local TARGET_INDEX=$((NUM_SOIS / 2))
-        [[ "$TARGET_INDEX" -lt 1 ]] && TARGET_INDEX=1
-        
-        local START=$(echo "$SOIS" | sed -n "${TARGET_INDEX}p")
-        
-        if [[ -n "$START" ]]; then
-            # Find the first EOI that comes AFTER this START
-            local END=""
-            for eoi in $EOIS; do
-                if [[ "$eoi" -gt "$START" ]]; then
-                    END="$eoi"
-                    break
-                fi
-            done
+        next_tick=$(date +%s)
+        while true; do
+            now=$(date +%s)
             
-            if [[ -n "$END" ]]; then
-                # EOI marker is 2 bytes (ff d9). Length includes START to END+1.
-                local LENGTH=$((END - START + 2))
-                dd if="$TMP_MJPEG" bs=1 skip="$START" count="$LENGTH" of="$OUTPUT_FILE" 2>/dev/null
-                
-                # Verify that the extracted file actually ends with ff d9
-                if [[ -s "$OUTPUT_FILE" ]] && [[ "$(tail -c 2 "$OUTPUT_FILE" | LC_ALL=C od -t x1 | head -n 1 | cut -d' ' -f2-)" =~ "ff d9" ]]; then
-                    echo "Extracted full frame from MJPEG stream." >&2
-                else
-                    # If it's not a full frame, try the FIRST SOI instead as a fallback
-                    local FALLBACK_START=$(echo "$SOIS" | sed -n '1p')
-                    if [[ -n "$FALLBACK_START" && "$FALLBACK_START" != "$START" ]]; then
-                        local FALLBACK_END=""
-                        for eoi in $EOIS; do
-                            if [[ "$eoi" -gt "$FALLBACK_START" ]]; then
-                                FALLBACK_END="$eoi"
-                                break
-                            fi
-                        done
-                        if [[ -n "$FALLBACK_END" ]]; then
-                            local FALLBACK_LENGTH=$((FALLBACK_END - FALLBACK_START + 2))
-                            dd if="$TMP_MJPEG" bs=1 skip="$FALLBACK_START" count="$FALLBACK_LENGTH" of="$OUTPUT_FILE" 2>/dev/null
-                            if [[ -s "$OUTPUT_FILE" ]] && [[ "$(tail -c 2 "$OUTPUT_FILE" | LC_ALL=C od -t x1 | head -n 1 | cut -d' ' -f2-)" =~ "ff d9" ]]; then
-                                echo "Extracted full frame (fallback) from MJPEG stream." >&2
-                            else
-                                echo "Error: Fallback frame also failed validation." >&2
-                                rm -f "$OUTPUT_FILE"
-                            fi
-                        fi
-                    else
-                        echo "Error: Extracted frame failed validation (no ff d9 at end)." >&2
-                        rm -f "$OUTPUT_FILE"
-                    fi
-                fi
+            if perform_capture; then
+                log "Capture successful."
             else
-                echo "Error: Could not find matching EOI for frame starting at offset $START." >&2
+                log_err "Capture cycle failed."
             fi
-        else
-            echo "Error: No JPEG SOI found in MJPEG stream buffer." >&2
-        fi
-    else
-        echo "Error: Failed to access MJPEG stream at $MJPEG_URL." >&2
-    fi
-    
-    # Cleanup temporary buffer
-    rm -f "$TMP_MJPEG"
-
-    # Final check that the file is not empty
-    if [[ ! -s "$OUTPUT_FILE" ]]; then
-        echo "Error: Could not capture a valid image." >&2
-        rm -f "$OUTPUT_FILE"
-        return 1
-    fi
-
-    echo "Saved: $OUTPUT_FILE"
-}
-
-if [[ "$LOOP_MODE" == true ]]; then
-    while true; do
-        if capture_frame; then
-            echo "$(date '+%Y-%m-%d %H:%M:%S') - Capture successful."
-        else
-            echo "$(date '+%Y-%m-%d %H:%M:%S') - Capture failed." >&2
-        fi
-        echo "Waiting ${INTERVAL}s before next capture..."
-        sleep "$INTERVAL"
-    done
-else
-    if capture_frame; then
-        echo "$(date '+%Y-%m-%d %H:%M:%S') - Single capture successful."
-    else
-        echo "$(date '+%Y-%m-%d %H:%M:%S') - Single capture failed." >&2
-        exit 1
+            
+            # Calculate next tick based on fixed cadence to prevent drift
+            next_tick=$(( next_tick + INTERVAL ))
+            
+            # Determine sleep duration
+            after_work=$(date +%s)
+            sleep_sec=$(( next_tick - after_work ))
+            
+            if [[ $sleep_sec -le 0 ]]; then
+                # If capture took longer than interval, catch up immediately
+                next_tick=$after_work
+                sleep_sec=0
+            fi
+            
+            log "Waiting ${sleep_sec}s until next capture..."
+            sleep "$sleep_sec"
+        done
     fi
 fi

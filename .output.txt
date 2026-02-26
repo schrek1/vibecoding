@@ -1,0 +1,809 @@
+﻿<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<link href="css/web_all.css" rel="stylesheet" type="text/css">
+<script type="text/javascript" src="javascript/SpryTabbedPanels.js?v3.1.0.7" ></script>
+<script type="text/javascript" src="javascript/jquery-1.3.2.js?v3.1.0.7" ></script>
+<script type="text/javascript" src="language/en-US.js?v3.1.0.7" ></script>
+<SCRIPT>
+window.onerror=function()       {
+if("1"=='0'){
+alert('An error has occurred!')
+}
+}
+var lang='auto';
+lang = lang.replace(' ','');
+if(lang == '')
+lang = 'auto';
+var errorchange = new Array();
+assign_var();
+var errorMessages = new Array();
+errorMessages[0]='Invalid video multicast address';
+errorMessages[1]='Invalid video multicast port number';
+errorMessages[2]='Invalid audio multicast address';
+errorMessages[3]='Invalid audio multicast port number';
+errorMessages[4]='RTSP port number should be 554 or between 1025 and 65534.';
+errorMessages[5]='Invalid IPv4 address';
+errorMessages[6]='Invalid subnet mask';
+errorMessages[7]='Invalid gateway address';
+errorMessages[8]='Invalid DNS address';
+errorMessages[9]='Invalid PPPoE username';
+errorMessages[10]='Invalid PPPoE password';
+errorMessages[11]='Network dynddns enabled error';
+errorMessages[12]='Network tzoddns server type error';
+errorMessages[13]='Network dynddns wild card enabled error';
+errorMessages[14]='Invalid DYNDNS hostname';
+errorMessages[15]='Invalid DYNDNS username';
+errorMessages[16]='Invalid DYNDNS password';
+errorMessages[17]='Invalid TZO hostname';
+errorMessages[18]='Invalid TZO Email Address';
+errorMessages[19]='Invalid TZO Password';
+errorMessages[20]='Network ipfilter enabled error';
+errorMessages[21]='Network ipfilter permission type error';
+errorMessages[22]='Network ipfilter entry enabled error';
+errorMessages[23]='Invalid Start IP address';
+errorMessages[24]='Invalid End IP address';
+errorMessages[25]='Invalid UPnP Name';
+errorMessages[26]='DefaultGatewayIPAddress is illegal in the subnet!!';
+errorMessages[27]='Time type error.';
+errorMessages[28]='Enable DST error.';
+errorMessages[29]='Invalid Year input';
+errorMessages[30]='Invalid Month input';
+errorMessages[31]='Invalid Day input';
+errorMessages[32]='Invalid Hour input';
+errorMessages[33]='Invalid Minute input';
+errorMessages[34]='Invalid Second input';
+errorMessages[35]='Timezone syntax error';
+errorMessages[36]='TimeZone ID error';
+errorMessages[37]='Invalid NTP Server 1';
+errorMessages[38]='Invalid NTP Server 2';
+errorMessages[39]='Firmware upgrade fail';
+errorMessages[40]='Import config file error';
+errorMessages[41]='Invalid value found in text field';
+errorMessages[42]='Size too large! Upgrade Failed';
+errorMessages[43]='Invalid username';
+errorMessages[44]='Invalid password';
+errorMessages[45]='Invalid SSID';
+errorMessages[46]='Email subject error.';
+errorMessages[47]='Ftp address type error';
+errorMessages[48]='Invalid FTP hostname';
+errorMessages[49]='Invalid FTP IPv4 address';
+errorMessages[50]='Invalid FTP IPv6 address';
+errorMessages[51]='Invalid port number';
+errorMessages[52]='Invalid FTP account name';
+errorMessages[53]='Invalid FTP password';
+errorMessages[54]='Invalid SMTP port number';
+errorMessages[55]='Invalid SMTP server hostname';
+errorMessages[56]='Invalid mail server account name';
+errorMessages[57]='Invalid mail server password';
+errorMessages[58]='Invalid Samba hostname';
+errorMessages[59]='Invalid Samba IPv4 Address';
+errorMessages[60]='Invalid Samba IPv6 Address';
+errorMessages[61]='Invalid Samba username';
+errorMessages[62]='Invalid Samba password';
+errorMessages[63]='samba address type error';
+errorMessages[64]='Invalid Samba work group';
+errorMessages[65]='Invalid Samba share directory';
+errorMessages[66]='SDcard mounted error.';
+errorMessages[67]='No SDcard detected.';
+errorMessages[68]='Recording schedule overlap.';
+errorMessages[69]='This name already exists.';
+errorMessages[70]='The maximum number of supported users has been reached.';
+errorMessages[71]='Username already exists.';
+errorMessages[72]='Storage out of space.';
+errorMessages[73]='Only one Save Stream action can be applied.';
+errorMessages[74]='action error.';
+errorMessages[75]='Network noipddns enabled error';
+errorMessages[76]='Invalid NO-IP hostname';
+errorMessages[77]='Invalid NO-IP Email Address';
+errorMessages[78]='Invalid NO-IP Password';
+errorMessages[79]='remote server address error';
+errorMessages[80]='Recording now.';
+errorMessages[81]='SDcard umount error.';
+errorMessages[82]='SIM ERROR!! Check SIM is inserted.';
+errorMessages[83]='System can not delete active profile.';
+errorMessages[84]='motion detection used in event delete error.';
+errorMessages[85]='preset used in event delete error.';
+errorMessages[86]='preset used in patrol delete error.';
+errorMessages[87]='audio clip used in event delete error.';
+errorMessages[88]='patrol used in event delete error.';
+errorMessages[89]='IVA is not supported this video code type.';
+errorMessages[90]='IVA is not supported this video frame rate.';
+function dw(message)
+{
+if((message.indexOf("<script", 0) != -1) || (message.indexOf("</script", 0) != -1))
+{
+//alert("message is " + message);
+message = message.replace("<script", "&#60script");
+message = message.replace("</script", "&#60/script");
+//alert("message is " + message);
+}
+document.write(message);
+}
+$(document).ready(function(){
+if('auto'!='en-US')
+{
+$(".form_button").css({width: "110px",'background-image':'url(../image/control_iconLong_white.gif)'});
+$('.form_button').hover( function(){
+$(this).css({width: "110px",'background-image':'url(../image/control_iconLong_black.gif)'});
+});
+}
+});
+function translation(message)
+{
+var flag_Find=false;
+for (var i=0; i<errorMessages.length; i++){
+if(message==errorMessages[i]){
+alert(errorchange[i]);
+flag_Find=true;
+break;
+}
+}
+if(!flag_Find)
+alert(message);
+}
+</SCRIPT>
+
+<script type="text/javascript">
+var size = "2";
+var CH1_index="1";
+var CH1_enabled="1";
+var CH1_name="H264";
+var CH1_transportType="0";
+var CH1_video_enabled="1";
+var CH1_video_format_sourceDevice="0";
+var CH1_video_format_codecType="H264";
+var CH1_video_format_codecSubType="";
+var CH1_video_format_constantBitrate="1";
+var CH1_video_format_bitrateInKbps="64";
+var CH1_video_format_resolutionWidth="1280";
+var CH1_video_format_resolutionHeight="800";
+var CH1_video_format_frameRate="1";
+var CH1_video_format_gop="0";
+var CH1_video_format_quality="30";
+var CH1_video_transport_multicastEnabled="0";
+var CH1_video_transport_multicastAddress="234.1.2.3";
+var CH1_video_transport_multicastPort="10000";
+var CH1_video_transport_ttl="10";
+var CH1_audio_enabled="0";
+var CH1_audio_format_codecType="G711";
+var CH1_audio_format_codecSubType="PCMU";
+var CH1_audio_transport_multicastEnabled="0";
+var CH1_audio_transport_multicastAddress="";
+var CH1_audio_transport_multicastPort="10002";
+var CH1_audio_transport_ttl="10";
+var CH1_meta_enabled="1";
+var CH1_meta_format_mdAlarmEnabled="0";
+var CH1_meta_transport_multicastEnabled="0";
+var CH1_meta_transport_multicastAddress="234.1.2.3";
+var CH1_meta_transport_multicastPort="10004";
+var CH1_meta_transport_ttl="10";
+var CH2_index="2";
+var CH2_enabled="1";
+var CH2_name="MJPEG";
+var CH2_transportType="2";
+var CH2_video_enabled="1";
+var CH2_video_format_sourceDevice="0";
+var CH2_video_format_codecType="MJPEG";
+var CH2_video_format_codecSubType="";
+var CH2_video_format_constantBitrate="0";
+var CH2_video_format_bitrateInKbps="64";
+var CH2_video_format_resolutionWidth="1280";
+var CH2_video_format_resolutionHeight="800";
+var CH2_video_format_frameRate="30";
+var CH2_video_format_gop="0";
+var CH2_video_format_quality="30";
+var CH2_video_transport_multicastEnabled="0";
+var CH2_video_transport_multicastAddress="234.1.2.3";
+var CH2_video_transport_multicastPort="20000";
+var CH2_video_transport_ttl="10";
+var CH2_audio_enabled="0";
+var CH2_audio_format_codecType="G711";
+var CH2_audio_format_codecSubType="PCMU";
+var CH2_audio_transport_multicastEnabled="0";
+var CH2_audio_transport_multicastAddress="";
+var CH2_audio_transport_multicastPort="20002";
+var CH2_audio_transport_ttl="10";
+var CH2_meta_enabled="1";
+var CH2_meta_format_mdAlarmEnabled="0";
+var CH2_meta_transport_multicastEnabled="0";
+var CH2_meta_transport_multicastAddress="234.1.2.3";
+var CH2_meta_transport_multicastPort="20004";
+var CH2_meta_transport_ttl="10";
+var Rtsp_port="554";
+var Inbound_size="1";
+var Inbound_ch1_enabled="1";
+var Inbound_ch1_transportType="0";
+var Inbound_ch1_port="0";
+var Inbound_ch1_uri="InboundChannel1";
+var Inbound_ch1_codec="PCMU";
+var privilege="0";
+var Light={
+"method":"",
+"level":""}
+
+var PresetSetting="";
+var En_Timestamp =0
+// ============= init function =================
+window.onload = function() {
+if(privilege=='1' || privilege=='0') //admin and viewer
+{
+$("#td_TopMenu").show();
+}
+init_LED();
+init_PresetPoint();
+init_StreamPlayer();
+init_channel();
+init_snapshotIntervalTime();
+video($("#ddl_StreamPlayer").val(),$("#ddl_channel").val());
+};
+function init_LED()
+{
+if('0'=='1' && privilege=='1') //privilege=admin
+{
+$("#ddl_LED").val(Light.level); //set LED
+$("#span_LED").show();
+$("#ddl_LED").show();
+}
+}
+function init_PresetPoint()
+{
+var PresetListSize=0;
+$("#ddl_PresetList").removeOption(/./);
+
+//init Preset Point ddl
+if(PresetSetting!="")
+{
+for(i=0;i<PresetSetting.PresetList.size;i++)
+{
+if(PresetSetting.PresetList.PresetEntry[i].presetName!=''&& PresetSetting.PresetList.PresetEntry[i].enabled!="0")
+{
+if(i==PresetSetting.homeIdx)
+$("#ddl_PresetList").addOption(PresetSetting.PresetList.PresetEntry[i].presetName,(PresetSetting.PresetList.PresetEntry[i].presetName+'(H)'));
+else
+$("#ddl_PresetList").addOption(PresetSetting.PresetList.PresetEntry[i].presetName,PresetSetting.PresetList.PresetEntry[i].presetName);
+PresetListSize++;
+}
+}
+}
+//display control
+if(privilege=='1' && PresetListSize>0)
+{
+$('#span_Preset_Positions').show();
+$('#ddl_PresetList').show();
+$('#btn_goto').show();
+}
+}
+function init_StreamPlayer()
+{
+if(privilege !="2"){
+if(typeof(getCookie('00:26:82:f7:7d:dd'+'_StreamPlayerInfo')) != "undefined" && getCookie('00:26:82:f7:7d:dd'+'_StreamPlayerInfo')!=null)
+$("#ddl_StreamPlayer").selectOptions(getCookie('00:26:82:f7:7d:dd'+'_StreamPlayerInfo'),true); //set defualt from Cookie
+}
+else
+$("#ddl_StreamPlayer").selectOptions('Snapshot'); //remote viewer use snapshot
+if(window.navigator.platform == "Win64" && window.navigator.cpuClass == "x64")
+$("#ddl_StreamPlayer").selectOptions('Snapshot');
+}
+function init_channel()
+{
+//init channel ddl
+$("#ddl_channel").removeOption(/./);
+$("#ddl_channel").addOption("channel1",Stream1);
+if('2'=='2')
+$("#ddl_channel").addOption("channel2",Stream2);
+//set select value
+if(privilege !="2"){
+if (typeof(getCookie('00:26:82:f7:7d:dd'+'_channelInfo')) != "undefined" && getCookie('00:26:82:f7:7d:dd'+'_channelInfo')!=null)
+{
+$("#ddl_channel").selectOptions(getCookie('00:26:82:f7:7d:dd'+'_channelInfo'),true); //set defualt from Cookie
+}
+else
+{
+if (CH2_video_format_codecType=="MJPEG" && CH2_transportType=="2" && CH2_enabled=="1")
+$("#ddl_channel").selectOptions("channel2",true); //if ch2 codec is MJPEG and HTTP transport than set to default
+else
+$("#ddl_channel").selectOptions("channel1",true);
+}
+}
+else
+$("#ddl_channel").selectOptions("channel1",true); //remote viewer use snapshot from ch1
+//display control
+if(CH2_enabled=="0")
+{
+$("#ddl_channel").selectOptions("channel1",true);
+$("#ddl_channel").attr("disabled",true);
+}
+}
+//=========================================================
+var flag_realsize=false;
+function setRealSize()
+{
+if(flag_realsize==false)
+flag_realsize=true;
+else
+flag_realsize=false;
+video($("#ddl_StreamPlayer").val(),$("#ddl_channel").val());
+}
+function adjResolution(StreamPlayer,width,height,realsize)
+{
+if( (width>=800 || height>=600))
+{
+if(!realsize){
+width=width*7/10;
+height=height*7/10;
+}
+$("#btn_realsize").show();
+}
+else
+$("#btn_realsize").hide();
+if(StreamPlayer == "OuickTime")
+height+=16; //control bar height
+return "width=" + width + " height=" + height;
+}
+var timer_Snapshot="";
+function video(StreamPlayer,channel)
+{
+　if(timer_Snapshot!="")
+{
+clearTimeout(timer_Snapshot);
+}
+var width_height ="";
+if(channel=="channel1")
+width_height=adjResolution(StreamPlayer,parseInt(CH1_video_format_resolutionWidth),parseInt(CH1_video_format_resolutionHeight),flag_realsize);
+else if(channel=="channel2")
+width_height=adjResolution(StreamPlayer,parseInt(CH2_video_format_resolutionWidth),parseInt(CH2_video_format_resolutionHeight),flag_realsize);
+else
+width_height=adjResolution(StreamPlayer,800,600,flag_realsize);
+$('#table_StreamPlayer_Header').attr('width',width_height.split(' ')[0].split('=')[1]);
+$("#td_SnapshotIntervalTime").hide();
+var rtspPort = Rtsp_port;
+var RTSP_Nat_Port ='0';
+var HostAddress = window.location.hostname;
+var CameraIP = "10.10.10.102";
+var EasylinkEnable = '1';
+if(HostAddress != CameraIP ){
+if( EasylinkEnable == "1" && RTSP_Nat_Port != "-1")
+rtspPort = RTSP_Nat_Port;
+}
+var MediaURL = "rtsp://" + HostAddress + ":" + rtspPort+"/"+ channel;
+if(StreamPlayer=="MJPEG")
+{
+var output ="";
+if ( (channel =="channel1" && CH1_video_format_codecType=="MJPEG" && CH1_transportType=="2" && CH1_enabled=="1") ||
+(channel =="channel2" && CH2_video_format_codecType=="MJPEG" && CH2_transportType=="2" && CH2_enabled=="1") ){
+output ='<img src="'+channel+'" '+width_height+' />';
+StreamPlayerHeaderCtl(true,channel);
+}
+else{
+output ='<span class="word_W9">'+Please_use_MJPEG_And_HTTP_Transport+'</span>';
+StreamPlayerHeaderCtl(false);
+}
+document.getElementById('td_StreamPlayer').innerHTML=output;
+}
+else if (StreamPlayer=="OuickTime")
+{
+var output = "";
+if( (channel =="channel1" && CH1_video_format_codecType=="MJPEG" && CH1_transportType=="2" && CH1_enabled=="1") ||
+(channel =="channel2" && CH2_video_format_codecType=="MJPEG" && CH2_transportType=="2" && CH2_enabled=="1") ){
+output ='<span class="word_W9">'+Please_use_RTP_Transport+'</span>';
+StreamPlayerHeaderCtl(false);
+}
+else{
+output = '<OBJECT CLASSID="clsid:02BF25D5-8C17-4B23-BC80-D3488ABDDC6B" '+width_height+ ' CODEBASE="http://www.apple.com/qtactivex/qtplugin.cab">';
+output += '<param name="src" value="/quicktime.mov">';
+output += '<param name="autoplay" value="true">';
+output += '<param name="controller" value="true">';
+output += '<param name="qtsrc" value="' + MediaURL + '">';
+output += '<param name="scale" value="tofit">';
+output += '<embed src="/quicktime.mov"' + width_height + ' qtsrc="' + MediaURL + '" autoplay="true" controller="true" target="myself" PLUGINSPAGE="http://www.apple.com/quicktime/download/" scale="tofit"></embed>';
+output += '</OBJECT>';
+StreamPlayerHeaderCtl(true,channel);
+}
+document.getElementById('td_StreamPlayer').innerHTML=output;
+}
+else if(StreamPlayer=="VLC")
+{
+var output = "";
+if ( (channel =="channel1" && CH1_video_format_codecType=="MJPEG" && CH1_transportType=="2" && CH1_enabled=="1") ||
+(channel =="channel2" && CH2_video_format_codecType=="MJPEG" && CH2_transportType=="2" && CH2_enabled=="1") ){
+output ='<span class="word_W9">'+Please_use_RTP_Transport+'</span>';
+StreamPlayerHeaderCtl(false);
+}
+else
+{
+output = '<OBJECT id="VLCPlayer" CLASSID="clsid:9BE31822-FDAD-461B-AD51-BE1D1C159921" '+width_height+' events="True" CODEBASE="http://www.videolan.org" pluginspage="http://www.videolan.org">';
+output += '<param name="src" value="">';
+output += '<param name="MRL" value="'+MediaURL+'">';
+output += '<param name="ShowDisplay" value="true">';
+output += '<param name="AutoPlay" value="true">';
+output += '<param name="Volume" value="100">';
+output += '<embed type="application/x-vlc-plugin" pluginspage="http://www.videolan.org" name="VLCPlayer" autoplay="yes" '+width_height+' target="'+MediaURL +'"></embed>';
+output += '</OBJECT>';
+StreamPlayerHeaderCtl(true,channel);
+}
+document.getElementById('td_StreamPlayer').innerHTML=output;
+}
+else if(StreamPlayer=="Snapshot")
+{
+var output = "";
+if(channel =="channel1")
+output='<img name="getimages" id="getimages" src="snapshot.jpg" '+ width_height+'/>';
+else if(channel =="channel2")
+output='<img name="getimages" id="getimages" src="snapshot2.jpg" '+ width_height+'/>';
+StreamPlayerHeaderCtl(true,channel);
+document.getElementById('td_StreamPlayer').innerHTML=output;
+$("#td_SnapshotIntervalTime").show();
+setTimeout("onloadpage()",500);
+}
+}
+function onloadpage()
+{
+var img = document.getElementById("getimages");
+if($("#ddl_channel").val() =="channel1")
+img.src="snapshot.jpg?rand=" + Math.random();
+else if($("#ddl_channel").val() =="channel2")
+img.src="snapshot2.jpg?rand=" + Math.random();
+timer_Snapshot = setTimeout("onloadpage()",parseInt($("#ddl_SnapshotIntervalTime").val())*1000);
+}
+function changeStreamPlayer(StreamPlayer){
+　 video(StreamPlayer,$("#ddl_channel").val());
+setCookie('00:26:82:f7:7d:dd'+'_StreamPlayerInfo',$("#ddl_StreamPlayer").val(),1) //set stream player seleted value to Cookie
+}
+function changeChannel(channel){
+video($("#ddl_StreamPlayer").val(),channel);
+setCookie('00:26:82:f7:7d:dd'+'_channelInfo',$("#ddl_channel").val(),1); //set channel seleted value to Cookie
+}
+function Submit_LED()
+{
+var ExposureMode = parseInt("1");
+if(ExposureMode==0 && document.getElementById("ddl_LED").value<10 &&document.getElementById("ddl_LED").value!=0)
+{
+alert(LED_MSG1);
+}
+var poststr_temp = "action=set&method=1&apply=1&level="+document.getElementById("ddl_LED").value;
+makePOSTRequest("/cgi-bin/wledctl.cgi",poststr_temp,ajaxcb);
+}
+function go_to_Preset()
+{
+var poststr_temp = "gotoserverpresetname="+$("#ddl_PresetList").val();
+makePOSTRequest("/cgi-bin/ptz.cgi",poststr_temp,ajaxcb);
+}
+function ajaxcb(val)
+{
+var retString=val.split("\n");
+var statusString;
+var part_num=0;
+while (part_num < retString.length)
+{
+if(retString[part_num].indexOf("statusString")!=-1){
+statusString=retString[part_num].split("=");
+//alert(statusString[1]);
+}
+part_num++;
+}
+if(statusString[1].indexOf("successfully")!=-1){
+//window.location ="camera_config.html";
+//showForm();
+}else{
+//showForm();
+translation(statusString[1]);
+}
+}
+//======== stream player header function ================
+var Timer_DateTime="";
+var Timer_Interval ="";
+function StreamPlayerHeaderCtl(display,channel)
+{
+if(display)
+{
+if(Timer_DateTime!="" || Timer_Interval !="")
+{
+document.getElementById("td_DateTime_OSD").innerHTML="";
+clearTimeout(Timer_DateTime);
+clearTimeout(Timer_Interval);
+}
+if(!(En_Timestamp=="1" && channel=="channel1")) //if enabled ch1 Timestamp then disable time and date
+getDateTime(); //set date and time
+if(channel=="channel1")
+document.getElementById("td_VideoCodec_Resolution").innerHTML=CodecFormate(CH1_video_format_codecType)+"&nbsp;&nbsp;"+CH1_video_format_resolutionWidth+"x"+CH1_video_format_resolutionHeight;
+else if(channel=="channel2")
+document.getElementById("td_VideoCodec_Resolution").innerHTML=CodecFormate(CH2_video_format_codecType)+"&nbsp;&nbsp;"+CH2_video_format_resolutionWidth+"x"+CH2_video_format_resolutionHeight;
+$("#table_StreamPlayer_Header").show();
+}
+else
+$("#table_StreamPlayer_Header").hide();
+}
+function CodecFormate(codec)
+{
+if(codec=="H264")
+return "H.264";
+else
+return codec;
+}
+function getDateTime(){
+if(Timer_DateTime!="")
+clearTimeout(Timer_DateTime);
+makeGETRequest("/cgi-bin/time.cgi?action=get",CB_GetDateTime);
+Timer_Interval=setTimeout("getDateTime()",60000);
+}
+function CB_GetDateTime(val,ptrYear,ptrMonth,ptrDay,ptrHour,ptrMinute,ptrSec)
+{
+var words = val.split("\n");
+var curYear="";
+var curMonth="";
+var curDay="";
+var curHour="";
+var curMinute="";
+var curSec="";
+if(words!=""){ //call back fun
+for(var i=0;i<words.length;i++)
+{
+if(curYear=="")
+curYear=GetToken_DateTime(words[i],"manual.year");
+else if (curMonth =="")
+curMonth=GetToken_DateTime(words[i],"manual.month");
+else if (curDay =="")
+curDay=GetToken_DateTime(words[i],"manual.day");
+else if (curHour =="")
+curHour=GetToken_DateTime(words[i],"manual.hour");
+else if (curMinute=="")
+curMinute=GetToken_DateTime(words[i],"manual.minute");
+else if (curSec =="")
+curSec=GetToken_DateTime(words[i],"manual.second");
+}
+}
+else{ // timer trigger fun
+curSec = (parseInt(ptrSec)+1)%60;
+if((parseInt(ptrSec)+1)/60 == 1){
+curMinute = (parseInt(ptrMinute)+1)%60;
+if((parseInt(ptrMinute)+1)/60 == 1)
+curHour = (parseInt(ptrHour)+1)%24;
+else
+curHour = ptrHour;
+}
+else{
+curMinute = ptrMinute;
+curHour = ptrHour;
+}
+curDay = ptrDay;
+curMonth = ptrMonth;
+curYear = ptrYear
+}
+//set date and time
+document.getElementById("td_DateTime_OSD").innerHTML=curYear+"/"+curMonth+"/"+curDay+"&nbsp;&nbsp;"+curHour+":"+check(curMinute)+":"+check(curSec)+"&nbsp;&nbsp;";
+Timer_DateTime=setTimeout(function(){CB_GetDateTime("",curYear,curMonth,curDay,curHour,curMinute,curSec)} ,1000);
+}
+function check(val){
+var tmp = parseInt(val);
+if (tmp<10){
+return("0"+tmp);
+}else{
+return(tmp);
+}
+}
+function GetToken_DateTime(strDateTime,token)
+{
+var returnValue="";
+if(strDateTime.indexOf(token) >= 0)
+returnValue=strDateTime.split('=')[1];  //manual.year=2009
+return returnValue
+}
+function init_snapshotIntervalTime(){
+$("#ddl_SnapshotIntervalTime").removeOption(/./);
+var i = 0;
+while(i<=60){
+var Time = "";
+if(i < 5) {Time = i+1; i+=1} else {Time = i; i+=5;}
+$("#ddl_SnapshotIntervalTime").addOption(Time,Time+" "+Second);
+}
+var Cookie_SnapshotTime = getCookie('00:26:82:f7:7d:dd'+'_SnapshotTime');
+if (typeof(Cookie_SnapshotTime) != "undefined" && Cookie_SnapshotTime != null)
+$("#ddl_SnapshotIntervalTime").selectOptions(Cookie_SnapshotTime,true);
+else
+$("#ddl_SnapshotIntervalTime").selectOptions(1,true);
+}
+function changeSanpshotTime(){
+setCookie('00:26:82:f7:7d:dd'+'_SnapshotTime',$("#ddl_SnapshotIntervalTime").val(),1); //set Sanpshot interval time seleted value to Cookie
+if(timer_Snapshot!="")
+clearTimeout(timer_Snapshot);
+onloadpage();
+}
+</script>
+<title>Live View</title>
+</head>
+<body>
+<div ID="body_overlay" style="width:100%;height:100%;position:absolute;display:none;margin:0pt; padding:0pt; ;z-index:50;top:0pt;left:0pt;background-color:#000000;filter:alpha(opacity=50);-moz-opacity:0.5;opacity: 0.5;" >
+<iframe src="blank.html" width=100% height=100%></iframe>
+</div>
+<div id="busy_div" style="width: 60%; margin: 0 auto; padding: 10px; background-color:#ffffff;filter:alpha(opacity=70);-moz-opacity:0.5;opacity: 0.5; text-align: center; z-index: -1; position: absolute; top: 50px; left: 150px; border: solid 2px gray; font-weight: bold; display: none;">
+<img alt="waiting" src="image/Clock.gif"> <br>
+<script>dw(Please_wait_a_moment);</script>...
+</div>
+<table bgcolor="#ffffff" width="100%" height="100%" border="0" align="center" cellpadding="0" cellspacing="0" >
+<tr>
+<td class="leftTop"><div class="leftTop">&nbsp;</div></td>
+<td class="top">&nbsp;</td>
+<td class="rightTop"><div class="rightTop">&nbsp;</div></td>
+</tr>
+<tr >
+<td class="left">&nbsp;</td>
+<td class="content_background">
+<!--Content Begin-->
+<table width="100%" height="100%" border="0" align="center" cellpadding="0" cellspacing="0" >
+<tr     width=100%>
+<td height="50">
+<!--Header Begin----------------------------------------------------------------------------------------->
+<table width="95%" height="53" border="0" align="center" cellpadding="0" cellspacing="0" style="margin-bottom:10px">
+<tr>
+<td width="378" align="left" valign=" bottom" height="53">
+<img src="image/brickcom_logo.gif">
+</td>
+<td width="778" height="53" align="left" valign="bottom"><font id="left_productname_1" class="left_productname" >WFB-100Ae</font>
+&nbsp; <font id="left_productname_2" class="left_productname_2">
+<script>
+if(location.pathname=='/index.html' || location.pathname=='/index_mjpg.html')
+dw('Live View');
+else
+dw('Camera Configuration Utility');
+</script>
+&nbsp; &nbsp; &nbsp; </font>
+</td>
+<td width="414" align="right" valign="bottom"> <script>
+function openhelpfile()
+{
+var helplink="help"+location.pathname;
+window.open(helplink,'help','width=550,height=380,toolbar=no,menubar=no,location=no,directories=no,status=yes,scrollbars=yes,resizable=yes');
+}
+var viewer='viewer';
+var DeviceBasicInfo="WFB-100Ae";
+if(getCookie('00:26:82:f7:7d:dd')=='/index.html')
+path='video_config.html';
+else if(getCookie('00:26:82:f7:7d:dd')=='/index_mjpg.html')
+path='video_config.html';
+else if (getCookie('00:26:82:f7:7d:dd')==null)
+path='video_config.html';
+else if(getCookie('00:26:82:f7:7d:dd')=='/video_config_new.html')
+path='video_config.html';
+else
+path=getCookie('00:26:82:f7:7d:dd');
+if(path.length<5)
+path='video_config.html';
+if(path=='/index.html')
+path='video_config.html';
+if(viewer=='admin')
+{
+dw(' <a href="index.html">'+Live_View+ '</a><font style="color:#D9A600;font-size: 10pt;font-family: Geneva, Arial, Helvetica, sans-serif;font-weight: bolder;">&nbsp;|&nbsp;<a href="'+path+'" target="_parent">'+Configuration +'</a>');
+dw('<font style="color:#D9A600;font-size: 10pt;font-family: Geneva, Arial, Helvetica, sans-serif;font-weight: bolder;">&nbsp;|&nbsp;<a href="language_config.html" target="_parent">'+Language +'</a>');
+//no help file
+if(location.pathname=='/ptz_config.html' || location.pathname=='/sw_regionmask.html' || location.pathname=='/private_mask_config.html')
+dw("<a href=\"javascript:openhelpfile()\" ></a>");
+else
+dw("<font style='color:#D9A600;font-size: 10pt;font-family: Geneva, Arial, Helvetica, sans-serif;font-weight: bolder;'>&nbsp;|&nbsp;<a href=\"javascript:openhelpfile()\" >"+Help+'</a>');
+}
+//else
+// dw("<a href=\"javascript:openhelpfile()\" >"+Help+'</a>');
+setCookie('00:26:82:f7:7d:dd',location.pathname,1);
+</script>
+</td>
+</tr>
+</table>
+
+<!--Header End----------------------------------------------------------------------------------------->
+</td>
+</tr>
+<tr>
+<td valign=top height="50" id ="td_TopMenu" style="display:none">
+<!--Menu & Form Begin----------------------------------------------------------------------------------------->
+<table width="96%" height="40px" align="center" valign="top"cellpadding="0" cellspacing="0" style="margin-bottom:25px">
+<tr>
+<td width=25% align=center style="border:solid 1px #CCC; background-image:url(image/bar_001.gif); font-size:10pt; font-weight:bold">
+<script>dw(stream_player)</script>
+<select name="ddl_StreamPlayer" id="ddl_StreamPlayer" style="border:#000 solid 1px" onChange="changeStreamPlayer(this.value)">
+<option value="MJPEG" selected>MJPEG</option>
+<option value="OuickTime" >Quick Time</option>
+<option value="VLC" >VLC</option>
+<option value="Snapshot" >Snapshot</option>
+</select>
+</td>
+<td width=25% align=center style="border:solid 1px #CCC; background-image:url(image/bar_001.gif); font-size:10pt; font-weight:bold">
+<script>dw(Channels);</script>
+<select name="ddl_channel" id="ddl_channel" style="border:#000 solid 1px" onChange="changeChannel(this.value)">
+</select>
+</td>
+<td width=25% align=center style="border:solid 1px #CCC; background-image:url(image/bar_001.gif); font-size:10pt; font-weight:bold">
+<!---- LED ---->
+<span id="span_LED" style="display:none"><script>dw(LED_Control);</script></span>
+<select name="ddl_LED" id="ddl_LED" onChange="Submit_LED();" style="display:none">
+<option value="0"><script>dw(OFF);</script></option>
+<option value="10">100%</option>
+<option value="8">80%</option>
+<option value="6">60%</option>
+<option value="4">40%</option>
+<option value="2">20%</option>
+</select>
+<!--- go to preset point --->
+<span id='span_Preset_Positions' style="display:none"><script>dw(Preset_Positions);</script></span>
+<select name="ddl_PresetList" id="ddl_PresetList" style="display:none"></select>
+<script>
+$(function(){
+$("#btn_goto").val(go_to);
+});
+</script>
+<input type="button" id="btn_goto" value="Go To" onClick="go_to_Preset();" style="display:none">
+</td>
+<td width=25% align=center style="border:solid 1px #CCC; background-image:url(image/bar_001.gif)">
+<div style="color:#000; font-size:10pt; font-weight:bold"><script>dw(Camera_Name);</script>:AFIS</div>
+</td>
+</tr>
+</table>
+</td>
+</tr>
+<!--Menu & Form End------------------------------------------------------------------------------------------>
+<tr>
+<td valign=top>
+<table width="96%" border="0" align="center" valign="top"cellpadding="0" cellspacing="0" style="background-color:#000">
+<tr>
+<td width=100% align="center" valign="top">
+<table width="100%" valign="top" style="border: 2px ridge #CCC">
+<tr>
+<td align="center">
+<table id="table_StreamPlayer_Header" width="" height="40">
+<tr>
+<td id="td_DateTime_OSD" width="20%" align="left" class="word_W12"></td>
+<td id="td_VideoCodec_Resolution" align="left" class="word_W12"></td>
+<td id="td_SnapshotIntervalTime" align="left" class="word_W12" style="display:none">
+<span><script>dw(SnapshotIntervalTime)</script></span>
+<select name="ddl_SnapshotIntervalTime" id="ddl_SnapshotIntervalTime" onChange="changeSanpshotTime()"></select>
+</td>
+<td align="right">
+<script>
+$(function(){
+$("#btn_realsize").val(Real_Size);
+});
+</script>
+<input type="button" id="btn_realsize" value="real size" onClick="setRealSize()" style="display:none">
+</td>
+</tr>
+</table>
+</td>
+</tr>
+<tr>
+<td align="center" id='td_StreamPlayer'>
+</td>
+</tr>
+</table>
+</td>
+<!-- <td width=25% align="left" valign="top">
+</td> -->
+</tr>
+</table>
+</td>
+</tr>
+<tr width="100%" height="20px">
+<td align="center">
+<table width="90%">
+<tr>
+<td align="right"><div id="left_company">
+2012 Brickcom Corporation, All Right Reserved. (ver. <script>
+var fwversion="v3.1.0.7";
+document.write(fwversion.substring(1,fwversion.length))
+</script>)
+</div></td>
+</tr>
+</table>
+</td>
+</tr>
+</table>
+<!--Content End-->
+</td>
+<td class="right">&nbsp;</td>
+</tr>
+<tr>
+<td class="leftbottom">&nbsp;</td>
+<td class="bottom" >&nbsp;</td>
+<td class="rightbottom">&nbsp;</td>
+</tr>
+</table>
+</body>
+</html>
